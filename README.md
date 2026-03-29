@@ -44,7 +44,6 @@ Total Repayment = Amount + (Amount × 0.25 × Duration in Years)
 ---
 
 ### 🎓 Student Registration Form
-A simple student data entry form with database storage.
 
 | File | Description |
 |------|-------------|
@@ -81,7 +80,7 @@ A simple student data entry form with database storage.
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/YourUsername/python-classwork.git
+git clone https://github.com/ayokabir40-ux/python-classwork.git
 cd python-classwork
 ```
 
@@ -91,7 +90,6 @@ pip install pymysql
 ```
 
 ### 3. Set up MySQL database
-Run these SQL commands in MySQL Workbench or your terminal:
 ```sql
 CREATE DATABASE classwork;
 USE classwork;
@@ -102,12 +100,11 @@ CREATE TABLE student (name VARCHAR(50), Department VARCHAR(50), level VARCHAR(20
 ```
 
 ### 4. Configure database credentials
-In any file that connects to MySQL, update the connection settings:
 ```python
 conn = pymysql.connect(
     host='127.0.0.1',
     user='root',
-    passwd='your_password_here',  
+    passwd='your_password_here',  # ← update this
     database='classwork',
     port=3306
 )
@@ -124,12 +121,6 @@ python student.py    # Student registration
 
 ---
 
-## 📸 App Previews
-
-> _Screenshots coming soon_
-
----
-
 ## 🚀 Future Improvements
 
 - [ ] Move database credentials to environment variables
@@ -141,10 +132,10 @@ python student.py    # Student registration
 
 ## 👤 Author
 
-**Ayo Muhammadkabir Ayodeji**  
-Computer Engineering Student — Afe Babalola University (ABUAD)  
-📧 ayokabir40@gmail.com  
-🔗 [GitHub](https://github.com/YourUsername)
+**Ayo Muhammadkabir Ayodeji**
+Computer Engineering Student — Afe Babalola University (ABUAD)
+📧 ayokabir40@gmail.com
+🔗 [GitHub](https://github.com/ayokabir40-ux)
 
 ---
 
