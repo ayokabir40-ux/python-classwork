@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Scan QR Code{% endblock %}
+{% block content %}
+<h1>Scan Driver QR Code</h1>
+<p class="subtitle">
+  Point a phone or laptop camera at a driver's QR code to pull up their record instantly.
+  This page plays the role of a dedicated handheld/POS scanning device: in a real deployment,
+  the same <code>/api/verify/&lt;reference_id&gt;</code> endpoint this page calls would be wired
+  directly into FRSC/police scanning hardware instead of a browser camera.
+</p>
+
+<div class="card">
+  <div id="reader"></div>
+  <p id="scan-status" class="hint" style="text-align:center; margin-top:10px;">Point camera at a QR code…</p>
+</div>
+
+<div id="result-card" class="card" style="display:none;"></div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+  const statusEl = document.getElementById('scan-status');
+  const resultCard = document.getElementById('result-card');
+  let scanning = true;
+
+  function statusBadge(status) {
+    if (!status) return '<span class="status-badge status-unknown">Unknown</span>';
+    const cls = status === 'Valid' ? 'status-valid' : (status === 'Expired' ? 'status-expired' : 'status-unknown');
+    return `<span class="status-badge ${cls}">${status}</span>`;
+  }
+
+  function renderResult(data) {
+    if (!data.found) {
+      const msg = data.error === 'invalid_or_tampered_token'
+        ? 'This QR code\'s signature could not be verified — it may be forged or altered.'
+        : 'This QR code does not match any registered profile.';
+      resultCard.innerHTML = `<h2 style="color:#b3261e">⚠ ${data.error === 'invalid_or_tampered_token' ? 'Invalid or tampered code' : 'No matching driver record found'}</h2>
+        <p class="hint">${msg}</p>
+        <button onclick="resetScan()">Scan Another</button>`;
+      resultCard.style.display = 'block';
+      return;
+    }
+    const d = data.driver, lic = data.license, veh = data.vehicle_particulars,
+          rw = data.road_worthiness, ins = data.insurance;
+    resultCard.innerHTML = `
+      <h2>${d.full_name}</h2>
+      <p class="hint">Reference ID: ${d.reference_id}</p>
+      <div class="doc-grid" style="margin-top:14px;">
+        <div>
+          <h3>Driver&rsquo;s License ${statusBadge(data.license_status)}</h3>
+          ${lic ? `<div class="kv"><span>Number</span><span>${lic.license_number}</span></div>
+                   <div class="kv"><span>Class</span><span>${lic.license_class || '—'}</span></div>
+                   <div class="kv"><span>Expiry</span><span>${lic.date_expiry || '—'}</span></div>` : '<p class="hint">No record</p>'}
+        </div>
+        <div>
+          <h3>Vehicle Particulars ${statusBadge(data.vehicle_status)}</h3>
+          ${veh ? `<div class="kv"><span>Plate</span><span>${veh.plate_number}</span></div>
+                   <div class="kv"><span>Vehicle</span><span>${(veh.vehicle_make||'')+' '+(veh.vehicle_model||'')}</span></div>
+                   <div class="kv"><span>Expiry</span><span>${veh.date_expiry || '—'}</span></div>` : '<p class="hint">No record</p>'}
+        </div>
+        <div>
+          <h3>Road Worthiness ${statusBadge(data.road_worthiness_status)}</h3>
+          ${rw ? `<div class="kv"><span>Certificate</span><span>${rw.certificate_number}</span></div>
+                  <div class="kv"><span>Expiry</span><span>${rw.date_expiry || '—'}</span></div>` : '<p class="hint">No record</p>'}
+        </div>
+        <div>
+          <h3>Insurance ${statusBadge(data.insurance_status)}</h3>
+          ${ins ? `<div class="kv"><span>Policy</span><span>${ins.policy_number}</span></div>
+                   <div class="kv"><span>Provider</span><span>${ins.provider_name || '—'}</span></div>
+                   <div class="kv"><span>Expiry</span><span>${ins.date_expiry || '—'}</span></div>` : '<p class="hint">No record</p>'}
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <button onclick="resetScan()">Scan Another</button>
+      </div>
+    `;
+    resultCard.style.display = 'block';
+  }
+
+  function resetScan() {
+    resultCard.style.display = 'none';
+    statusEl.textContent = 'Point camera at a QR code…';
+    scanning = true;
+  }
+
+  function extractToken(decodedText) {
+    // QR encodes a full URL like http://<ip>:5000/verify/<signed-token>
+    const parts = decodedText.split('/verify/');
+    return parts.length > 1 ? parts[1] : decodedText;
+  }
+
+  function onScanSuccess(decodedText) {
+    if (!scanning) return;
+    scanning = false;
+    statusEl.textContent = 'Looking up record…';
+    const token = extractToken(decodedText);
+    fetch(`/api/verify/${token}`)
+      .then(r => r.json())
+      .then(data => {
+        statusEl.textContent = 'Scan complete.';
+        renderResult(data);
+      })
+      .catch(() => {
+        statusEl.textContent = 'Error contacting server.';
+        scanning = true;
+      });
+  }
+
+  const html5QrCode = new Html5Qrcode("reader");
+  Html5Qrcode.getCameras().then(cameras => {
+    if (cameras && cameras.length) {
+      const cameraId = cameras[cameras.length - 1].id; // prefer back camera on phones
+      html5QrCode.start(cameraId, { fps: 10, qrbox: 240 }, onScanSuccess)
+        .catch(err => { statusEl.textContent = 'Could not start camera: ' + err; });
+    } else {
+      statusEl.textContent = 'No camera found on this device.';
+    }
+  }).catch(err => {
+    statusEl.textContent = 'Camera access error: ' + err;
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Verification</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="container">
+    {% if found %}
+    <div class="verify-header found">
+      <div class="badge-found">✓ RECORD FOUND</div>
+    </div>
+
+    <div class="card">
+      <h1>{{ driver.full_name }}</h1>
+      <p class="subtitle">Reference ID: {{ driver.reference_id }} · Phone: {{ driver.phone_number or "—" }}</p>
+    </div>
+
+    <div class="doc-grid">
+      <div class="card">
+        <h2>Driver&rsquo;s License {% if license %}<span class="status-badge status-{{ doc_status(license.date_expiry)|lower }}">{{ doc_status(license.date_expiry) }}</span>{% endif %}</h2>
+        {% if license %}
+        <div class="kv"><span>Number</span><span>{{ license.license_number }}</span></div>
+        <div class="kv"><span>Class</span><span>{{ license.license_class or "—" }}</span></div>
+        <div class="kv"><span>Expiry</span><span>{{ license.date_expiry }}</span></div>
+        {% else %}<p class="hint">No record</p>{% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Vehicle Particulars {% if vehicle %}<span class="status-badge status-{{ doc_status(vehicle.date_expiry)|lower }}">{{ doc_status(vehicle.date_expiry) }}</span>{% endif %}</h2>
+        {% if vehicle %}
+        <div class="kv"><span>Plate Number</span><span>{{ vehicle.plate_number }}</span></div>
+        <div class="kv"><span>Vehicle</span><span>{{ vehicle.vehicle_make or "" }} {{ vehicle.vehicle_model or "" }}</span></div>
+        <div class="kv"><span>Expiry</span><span>{{ vehicle.date_expiry or "—" }}</span></div>
+        {% else %}<p class="hint">No record</p>{% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Road Worthiness {% if rw %}<span class="status-badge status-{{ doc_status(rw.date_expiry)|lower }}">{{ doc_status(rw.date_expiry) }}</span>{% endif %}</h2>
+        {% if rw %}
+        <div class="kv"><span>Certificate No.</span><span>{{ rw.certificate_number }}</span></div>
+        <div class="kv"><span>Expiry</span><span>{{ rw.date_expiry or "—" }}</span></div>
+        {% else %}<p class="hint">No record</p>{% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Insurance {% if insurance %}<span class="status-badge status-{{ doc_status(insurance.date_expiry)|lower }}">{{ doc_status(insurance.date_expiry) }}</span>{% endif %}</h2>
+        {% if insurance %}
+        <div class="kv"><span>Policy No.</span><span>{{ insurance.policy_number }}</span></div>
+        <div class="kv"><span>Provider</span><span>{{ insurance.provider_name or "—" }}</span></div>
+        <div class="kv"><span>Expiry</span><span>{{ insurance.date_expiry or "—" }}</span></div>
+        {% else %}<p class="hint">No record</p>{% endif %}
+      </div>
+    </div>
+
+    {% else %}
+    <div class="verify-header notfound">
+      <div class="badge-found">✗ {% if invalid_token %}INVALID OR TAMPERED CODE{% else %}NO RECORD FOUND{% endif %}</div>
+    </div>
+    <div class="card">
+      {% if invalid_token %}
+      <p>This QR code's signature could not be verified — it may have been altered, forged, or is not a genuine code issued by this system.</p>
+      {% else %}
+      <p>This QR code does not correspond to any registered driver profile.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </main>
+</body>
+</html>

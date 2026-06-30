@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Officer Dashboard</h1>
+<p class="subtitle">Overview of registered driver profiles and quick actions.</p>
+
+<div class="stat-grid">
+  <div class="stat-box">
+    <div class="num">{{ total }}</div>
+    <div class="label">Registered Drivers</div>
+  </div>
+  <div class="stat-box">
+    <div class="num"><a href="{{ url_for('register_driver') }}">+ New</a></div>
+    <div class="label">Register a Driver</div>
+  </div>
+  <div class="stat-box">
+    <div class="num"><a href="{{ url_for('scan') }}">Scan</a></div>
+    <div class="label">Verify a QR Code</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Registered Drivers</h2>
+  {% if drivers %}
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Phone</th><th>Date Registered</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for d in drivers %}
+      <tr>
+        <td>{{ d.full_name }}</td>
+        <td>{{ d.phone_number or "—" }}</td>
+        <td>{{ d.date_registered.strftime('%d %b %Y') if d.date_registered else "—" }}</td>
+        <td><a href="{{ url_for('driver_profile', driver_id=d.id) }}">View profile →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="subtitle">No drivers registered yet. <a href="{{ url_for('register_driver') }}">Register the first one</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

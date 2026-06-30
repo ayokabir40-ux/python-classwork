@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Officer Login{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-brand">🚦 DriverDocs<span style="color:#2e75b6">NG</span></div>
+  <div class="login-sub">Officer / Admin Login</div>
+  <div class="card">
+    <form method="POST">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" required autofocus>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required>
+      </div>
+      <button type="submit">Login</button>
+      <div class="hint">Demo account: officer* / password***</div>
+    </form>
+  </div>
+</div>
+{% endblock %}
